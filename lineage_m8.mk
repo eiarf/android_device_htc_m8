@@ -18,6 +18,11 @@
 # Inherit from m8 device
 $(call inherit-product, device/htc/m8/device.mk)
 
+# Bring-up: keep userdebug debuggable and preinstall the owner's laptop adb key
+# (public key) so adb works from the first boot without touching the screen.
+TARGET_KEEP_USERDEBUG_DEBUGGABLE := true
+PRODUCT_ADB_KEYS := device/htc/m8/security/adbkey_laptop.pub
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
