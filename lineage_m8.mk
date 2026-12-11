@@ -18,10 +18,21 @@
 # Inherit from m8 device
 $(call inherit-product, device/htc/m8/device.mk)
 
-# Bring-up: keep userdebug debuggable and preinstall the owner's laptop adb key
-# (public key) so adb works from the first boot without touching the screen.
+# Bring-up builds only: `export M8_BRINGUP=true` before lunch keeps userdebug
+# debuggable and preinstalls an adb public key, so adb works from the first
+# boot without touching the screen. The key file is NOT part of this tree:
+# put it at $(M8_BRINGUP_ADB_KEY) (default below, ignored by git).
+# Without M8_BRINGUP (the default, = release) no key is preinstalled and the
+# usual LineageOS behaviour applies (adb off until enabled, RSA prompt).
+ifeq ($(M8_BRINGUP),true)
 TARGET_KEEP_USERDEBUG_DEBUGGABLE := true
-PRODUCT_ADB_KEYS := device/htc/m8/security/adbkey_laptop.pub
+M8_BRINGUP_ADB_KEY ?= device/htc/m8/security/adbkey_bringup.pub
+ifneq ($(wildcard $(M8_BRINGUP_ADB_KEY)),)
+PRODUCT_ADB_KEYS := $(M8_BRINGUP_ADB_KEY)
+else
+$(warning M8_BRINGUP=true but no adb key at $(M8_BRINGUP_ADB_KEY): building without a preinstalled key)
+endif
+endif
 
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)

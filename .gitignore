@@ -1,0 +1,2 @@
+# bring-up adb public key, never committed (see lineage_m8.mk)
+security/adbkey_bringup.pub
