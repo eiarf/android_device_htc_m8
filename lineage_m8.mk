@@ -34,6 +34,30 @@ $(warning M8_BRINGUP=true but no adb key at $(M8_BRINGUP_ADB_KEY): building with
 endif
 endif
 
+# Owner test of the `user` variant only: `export M8_OWNER_TEST=true` before
+# lunching lineage_m8-<release>-user. Same image as the release `user` build
+# except that (1) the owner's adb public key is copied to
+# /product/etc/security/adb_keys and (2) USB starts in adb mode (see
+# device/htc/msm8974-common/msm8974-common.mk), so the phone can be tested
+# over adb right after a data wipe without touching the screen.
+# Why PRODUCT_COPY_FILES: build/make/core/product_config.mk clears
+# PRODUCT_ADB_KEYS on non-debuggable variants and the adb_keys module
+# (build/soong/etc/adb_keys.go) skips install when the build is not
+# debuggable, but adbd still reads /adb_keys -> /product/etc/security/adb_keys
+# (frameworks/native/libs/adbd_auth/adbd_auth.cpp). The key file is NOT part
+# of this tree (git-ignored). Never publish a zip built with this switch.
+ifeq ($(M8_OWNER_TEST),true)
+ifneq ($(TARGET_BUILD_VARIANT),user)
+$(error M8_OWNER_TEST=true is only for the user variant; use M8_BRINGUP=true on userdebug)
+endif
+M8_OWNER_TEST_ADB_KEY ?= device/htc/m8/security/adbkey_bringup.pub
+ifeq ($(wildcard $(M8_OWNER_TEST_ADB_KEY)),)
+$(error M8_OWNER_TEST=true but no adb key at $(M8_OWNER_TEST_ADB_KEY))
+endif
+PRODUCT_COPY_FILES += \
+    $(M8_OWNER_TEST_ADB_KEY):$(TARGET_COPY_OUT_PRODUCT)/etc/security/adb_keys
+endif
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
