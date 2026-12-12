@@ -58,6 +58,13 @@ PRODUCT_COPY_FILES += \
     $(M8_OWNER_TEST_ADB_KEY):$(TARGET_COPY_OUT_PRODUCT)/etc/security/adb_keys
 endif
 
+# Optional variant with Google apps built in: `export M8_WITH_GAPPS=true`
+# before lunch. Default (unset) = vanilla build, nothing changes.
+# Needs vendor/m8-gapps and vendor/gapps (see vendor/m8-gapps/m8-gapps.mk).
+ifeq ($(M8_WITH_GAPPS),true)
+$(call inherit-product, vendor/m8-gapps/m8-gapps.mk)
+endif
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
